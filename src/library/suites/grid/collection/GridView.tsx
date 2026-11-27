@@ -15,7 +15,6 @@ import { colorWithAlpha } from '../../../../utils/colorMix';
 import { onlineFailureOf, type OnlineFailure } from '../../../../services/onlineMusic/failure/onlineFailureCase';
 import { onlineFailureMessage } from '../../../../services/onlineMusic/failure/onlineFailureTexts';
 import { getPlaybackSongKey } from '../../../../utils/appPlaybackGuards';
-import { GridLocateButton } from '../../../../components/app/playing-song-locator/GridLocateButton';
 import { usePlaybackStore } from '../../../../stores/usePlaybackStore';
 import { usePlayingSongLocatorStore } from '../../../../stores/usePlayingSongLocatorStore';
 import { answerLocateRequest, locatePlayingSongOnPage } from '../../../../components/app/playing-song-locator/playingSongLocator';
@@ -2290,16 +2289,6 @@ export const GridView: React.FC<GridViewProps> = ({
                     listTitle={t('playlist.viewTracks')}
                     searchTitle={t('home.gridSearchPlaceholder')}
                     onOpenList={() => setShowSidePanel(true)}
-                    above={playingSongKey !== null && collection ? (
-                        <GridLocateButton
-                            isDaylight={isDaylight}
-                            accentColor={theme.accentColor}
-                            isHere={isPlayingSongHere}
-                            isSeeking={isLocateAsked}
-                            title={t('playlist.locatePlaying')}
-                            onLocate={locateOnThisPage}
-                        />
-                    ) : undefined}
                 />
             )}
 
