@@ -244,8 +244,9 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    /* 顶部让开窗口标题栏：面包屑不再贴着窗口上缘，海报里的其余内容跟着这一行整体下移。 */
-    padding: 42px var(--bravais-poster-pad) 0 20px;
+    /* 顶部让开窗口标题栏：面包屑与右侧「过滤专辑」同一行一起下移，下面的内容再留一段距离。 */
+    padding: 38px var(--bravais-poster-pad) 0 20px;
+    margin-bottom: 14px;
 }
 
 .bravais-poster-top .bravais-seam-crumbs {
