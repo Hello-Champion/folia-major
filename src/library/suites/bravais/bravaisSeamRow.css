@@ -52,6 +52,12 @@
     height: 100%;
 }
 
+/* 竖着的信息条（歌手 / 专辑 / 集合的左栏）顶部给窗口标题栏让出位置：面包屑与下面的内容整体下移，
+   行本身仍是 100% 高、box-sizing: border-box，不会把底部内容顶出屏幕。 */
+.bravais-seam[data-bravais-seam-axis='x'] .bravais-seam-row.is-full {
+    padding-top: 36px;
+}
+
 .bravais-seam-row.is-full {
     display: flex;
     flex-direction: column;
