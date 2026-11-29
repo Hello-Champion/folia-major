@@ -8,8 +8,8 @@
     /* 文字内容整体下移：标题、简介 / 歌曲 / 按钮，背景与构图保持原样。 */
     /* 面包屑相对原位置下移了 20px（18→38），文字与背景也统一下移同样的 20px：整张海报内容
        一起走，内部结构与相对位置不变。 */
-    --bravais-poster-shift: 20px;
-    --bravais-poster-bg-shift: 20px;
+    --bravais-poster-shift: 24px;
+    --bravais-poster-bg-shift: 24px;
     /* 颜色从最火的三张专辑封面取（bravaisPosterPalette，变量写在 stage 根节点上）；没取到时是这里的灰。 */
     --bravais-poster-ink: #f6f6f6;
     --bravais-poster-pad: 48px;
