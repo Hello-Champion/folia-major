@@ -7,6 +7,8 @@
 .bravais-poster {
     /* 文字内容整体下移：标题、简介 / 歌曲 / 按钮，背景与构图保持原样。 */
     --bravais-poster-shift: 18px;
+    /* 背景与构图也下移一点（比文字少），整体重心跟着往下。 */
+    --bravais-poster-bg-shift: 10px;
     /* 颜色从最火的三张专辑封面取（bravaisPosterPalette，变量写在 stage 根节点上）；没取到时是这里的灰。 */
     --bravais-poster-ink: #f6f6f6;
     --bravais-poster-pad: 48px;
@@ -39,6 +41,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
+    transform: translateY(var(--bravais-poster-bg-shift, 0px));
 }
 
 /* 色块外的定妆照垫底：与块里那张严格对齐（同样 cover、同样的取景点、不模糊不放大），去色、压暗、很淡，再盖调色板的
