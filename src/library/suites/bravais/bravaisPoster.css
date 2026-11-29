@@ -5,6 +5,8 @@
  * 尺寸按海报自己（container: size）算：名字的字号 = min(200px, 21% 高, 可用宽度 / 字数)。 */
 
 .bravais-poster {
+    /* 文字内容整体下移：标题、简介 / 歌曲 / 按钮，背景与构图保持原样。 */
+    --bravais-poster-shift: 18px;
     /* 颜色从最火的三张专辑封面取（bravaisPosterPalette，变量写在 stage 根节点上）；没取到时是这里的灰。 */
     --bravais-poster-ink: #f6f6f6;
     --bravais-poster-pad: 48px;
@@ -283,6 +285,7 @@
 /* 名字：小词「歌手」与大字错落在一行（凝彩一行里一个 hero 词、其余压小）。 */
 .bravais-poster-title {
     position: relative;
+    transform: translateY(var(--bravais-poster-shift, 0px));
     z-index: 2;
     display: flex;
     align-items: flex-end;
@@ -332,6 +335,7 @@
 
 .bravais-poster-bottom {
     position: relative;
+    transform: translateY(var(--bravais-poster-shift, 0px));
     z-index: 2;
     display: flex;
     flex-direction: column;
