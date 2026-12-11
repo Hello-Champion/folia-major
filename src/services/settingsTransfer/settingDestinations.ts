@@ -532,6 +532,8 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     'player_bottom_bar_glass_glow': bundle('player', 'number', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'show_player_volume_slider': bundle('player', 'boolean', { notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
     'player_volume_button_layout': bundle('player', 'string', { note: "'row' or 'corner'", notInConfig: PLAYER_CHROME_NOT_ON_OBS }),
+    'player_control_slot_secondary_hidden_v1': local('一次性迁移标记：旧默认右槽位改隐藏'),
+    'player_control_slot_primary_hidden_v1': local('一次性迁移标记：旧默认左槽位改隐藏'),
     'show_splash_animation': local('开屏动画只是这台机器启动时的效果，不是要跟着设置走的外观'),
     'home_theme_daylight': bundle('appearance', 'boolean', { notInConfig: `首页明暗，OBS 页面另有参数${OBS_RULE}` }),
     'player_theme_daylight': bundle('appearance', 'boolean', { notInConfig: `播放页明暗，OBS 页面另有参数${OBS_RULE}` }),

@@ -30,6 +30,9 @@ import { setStatusMessage } from './useStatusMessageStore';
 const PLAYER_BOTTOM_BAR_OFFSET_STORAGE_KEY = 'player_bottom_bar_offset';
 const PLAYER_CONTROL_SLOT_PRIMARY_STORAGE_KEY = 'player_control_slot_primary';
 const PLAYER_CONTROL_SLOT_SECONDARY_STORAGE_KEY = 'player_control_slot_secondary';
+// 一次性迁移标记：旧版本没存过选择时右侧槽位也是 lyrics-timeline（旧默认），现在默认隐藏。
+const PLAYER_CONTROL_SLOT_SECONDARY_HIDDEN_MIGRATED_KEY = 'player_control_slot_secondary_hidden_v1';
+const PLAYER_CONTROL_SLOT_PRIMARY_HIDDEN_MIGRATED_KEY = 'player_control_slot_primary_hidden_v1';
 const PLAYER_CAPSULE_ISLAND_STORAGE_KEY = 'player_capsule_island';
 const PLAYER_VOLUME_BUTTON_LAYOUT_STORAGE_KEY = 'player_volume_button_layout';
 const PLAYER_BOTTOM_BAR_GLASS_STORAGE_KEY = 'player_bottom_bar_glass';
@@ -162,15 +165,31 @@ const writeStoredPlayerControlLayout = (layout: PlayerControlLayout) => {
     setStoredString(PLAYER_CAPSULE_ISLAND_STORAGE_KEY, JSON.stringify(layout.island));
 };
 
-const initialSlotPrimary = readStoredPlayerControlSlot(
-    PLAYER_CONTROL_SLOT_PRIMARY_STORAGE_KEY,
-    DEFAULT_PLAYER_CONTROL_SLOT_PRIMARY,
-);
+const readStoredSlotPrimary = (): PlayerControlSlotActionId => {
+    const stored = readStoredPlayerControlSlot(
+        PLAYER_CONTROL_SLOT_PRIMARY_STORAGE_KEY,
+        DEFAULT_PLAYER_CONTROL_SLOT_PRIMARY,
+    );
+    if (typeof window === 'undefined') return stored;
+    if (localStorage.getItem(PLAYER_CONTROL_SLOT_PRIMARY_HIDDEN_MIGRATED_KEY) === 'done') return stored;
+    // 迁移一次：左槽位还是旧默认（loop）时当作没选过，改成隐藏；之后用户自己选回来照旧。
+    localStorage.setItem(PLAYER_CONTROL_SLOT_PRIMARY_HIDDEN_MIGRATED_KEY, 'done');
+    return stored === 'loop' ? 'hidden' : stored;
+};
+const initialSlotPrimary = readStoredSlotPrimary();
 // 两个槽位存成同一个（旧版本手改过存储）时，右边那个回到默认，不让一个控件出现两次。
-const storedSlotSecondary = readStoredPlayerControlSlot(
-    PLAYER_CONTROL_SLOT_SECONDARY_STORAGE_KEY,
-    DEFAULT_PLAYER_CONTROL_SLOT_SECONDARY,
-);
+const readStoredSlotSecondary = (): PlayerControlSlotActionId => {
+    const stored = readStoredPlayerControlSlot(
+        PLAYER_CONTROL_SLOT_SECONDARY_STORAGE_KEY,
+        DEFAULT_PLAYER_CONTROL_SLOT_SECONDARY,
+    );
+    if (typeof window === 'undefined') return stored;
+    if (localStorage.getItem(PLAYER_CONTROL_SLOT_SECONDARY_HIDDEN_MIGRATED_KEY) === 'done') return stored;
+    // 迁移一次：右槽位还是旧默认（lyrics-timeline）时当作没选过，改成隐藏；之后用户自己选回来照旧。
+    localStorage.setItem(PLAYER_CONTROL_SLOT_SECONDARY_HIDDEN_MIGRATED_KEY, 'done');
+    return stored === 'lyrics-timeline' ? 'hidden' : stored;
+};
+const storedSlotSecondary = readStoredSlotSecondary();
 const initialSlotSecondary = storedSlotSecondary !== initialSlotPrimary
     ? storedSlotSecondary
     : initialSlotPrimary === DEFAULT_PLAYER_CONTROL_SLOT_SECONDARY ? DEFAULT_PLAYER_CONTROL_SLOT_PRIMARY : DEFAULT_PLAYER_CONTROL_SLOT_SECONDARY;

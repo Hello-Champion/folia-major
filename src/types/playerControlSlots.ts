@@ -42,8 +42,9 @@ export const PLAYER_CONTROL_SLOT_ACTION_IDS: readonly PlayerControlSlotActionId[
     'hidden',
 ];
 
-/** 默认保持改动前的样子：循环模式 + 歌词时间轴。 */
-export const DEFAULT_PLAYER_CONTROL_SLOT_PRIMARY: PlayerControlSlotActionId = 'loop';
+/** 默认两个槽位都空着（hidden），用户自己挑动作。 */
+// 进度条右侧两个按钮默认都不显示；要就自己从选择器或设置里挑。
+export const DEFAULT_PLAYER_CONTROL_SLOT_PRIMARY: PlayerControlSlotActionId = 'hidden';
 // 右侧那颗默认不显示：用户没自己选过就留空。
 export const DEFAULT_PLAYER_CONTROL_SLOT_SECONDARY: PlayerControlSlotActionId = 'hidden';
 
