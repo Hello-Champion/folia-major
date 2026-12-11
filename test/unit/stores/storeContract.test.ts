@@ -16,6 +16,8 @@ import { storageKeysInFiles } from '../../../dev/dedicatus/storageKeys/scanStora
 //                      store initialises, not as a warning (see the note in automix/stems.ts).
 //   per-frame values — a MotionValue's value in store state re-renders the tree at frame rate.
 //
+// Which store may depend on which is not here: that is Dedicatus D313 (dev/dedicatus/storeEdges.mjs holds the argued edges).
+//
 // Written against the source text rather than by importing the stores: several of them pull the
 // visualizer registry, which is deliberately kept out of node-environment tests. The one thing
 // imported is the tuning registry (plain data, no renderer): what the styles and the backgrounds

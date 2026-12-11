@@ -291,8 +291,6 @@ export default function App() {
     // Player Data
     useOnlineSongMetadataHydration(currentSong, setCurrentSong);
 
-    // Queue
-
     // UI State
     const statusMsg = useStatusMessage();
     useProviderNotices(t);
@@ -377,9 +375,6 @@ export default function App() {
     // Progress Bar State
     // Removed isDragging and sliderValue as they are handled by ProgressBar component
 
-    // Audio Analysis State
-
-    // Refs
     // The mutable substrate the playback controllers coordinate through; see the hook for why it
     // has to be held here rather than by any one of them.
     const {

@@ -286,8 +286,6 @@ const UnifiedPanel: React.FC<UnifiedPanelProps> = ({
         onTabChange,
     });
 
-    // Theme Helper
-    // const isDaylight = theme.name === 'Daylight Default'; // Deprecated
     const isCover = currentTab === 'cover';
     const like: SongLike = { isLiked, onLike, disabled: likeDisabled, disabledReason: likeDisabledReason };
     const handleNavigateHome = () => {
