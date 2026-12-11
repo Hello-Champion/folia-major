@@ -44,7 +44,8 @@ export const PLAYER_CONTROL_SLOT_ACTION_IDS: readonly PlayerControlSlotActionId[
 
 /** 默认保持改动前的样子：循环模式 + 歌词时间轴。 */
 export const DEFAULT_PLAYER_CONTROL_SLOT_PRIMARY: PlayerControlSlotActionId = 'loop';
-export const DEFAULT_PLAYER_CONTROL_SLOT_SECONDARY: PlayerControlSlotActionId = 'lyrics-timeline';
+// 右侧那颗默认不显示：用户没自己选过就留空。
+export const DEFAULT_PLAYER_CONTROL_SLOT_SECONDARY: PlayerControlSlotActionId = 'hidden';
 
 /** 浮岛最多放几个（不算最右那个固定的命令面板按钮）。 */
 export const CAPSULE_ISLAND_MAX = 8;
