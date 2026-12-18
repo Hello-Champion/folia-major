@@ -3518,6 +3518,8 @@ export default {
     "latticePosterTintIntensity": "Độ đậm lớp phủ",
     "latticeBadgeCurrentOnly": "Chỉ đánh số bài đang phát",
     "latticeBadgeCurrentOnlyDesc": "Chỉ giữ nhãn số ở góc trên bài hát đang phát và ẩn số trên các thẻ bài hát khác. Áp dụng cho cả hàng đợi Lattice và Không gian Bravais; nhãn loại trên thẻ danh sách phát và thư mục vẫn giữ nguyên.",
+    "latticeHomeCardsDedupe": "Khử trùng lặp thẻ trang chủ",
+    "latticeHomeCardsDedupeDesc": "Mỗi bài trên tường thẻ trang chủ chỉ hiện một lần, không lặp để lấp đầy tường vô hạn. Tắt để trở lại cách xếp vô hạn cũ.",
     "gridViewCardSettings": "Thẻ dạng lưới",
     "gridViewFullBleedCover": "Bìa tràn viền",
     "gridViewFullBleedCoverHint": "Ảnh bìa lấp đầy toàn bộ thẻ; tên bài hát và nghệ sĩ hiển thị đè lên ảnh bìa",

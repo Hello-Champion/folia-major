@@ -3518,6 +3518,8 @@ export default {
     "latticePosterTintIntensity": "Overlay intensity",
     "latticeBadgeCurrentOnly": "Number only the playing song",
     "latticeBadgeCurrentOnlyDesc": "Keep the corner number only on the song that is playing and hide the numbers on the other song cards. Applies to both the queue collage (Lattice) and the Bravais wall; the type labels on playlist and folder cards stay.",
+    "latticeHomeCardsDedupe": "Deduplicate home cards",
+    "latticeHomeCardsDedupeDesc": "Each song on the home card wall shows once instead of repeating to fill the endless wall. Turn off for the original infinite tiling.",
     "gridViewCardSettings": "Grid cards",
     "gridViewFullBleedCover": "Full-bleed cover",
     "gridViewFullBleedCoverHint": "The cover fills the whole card; title and artist sit on the cover",

@@ -3518,6 +3518,8 @@ export default {
     "latticePosterTintIntensity": "Intensitas lapisan",
     "latticeBadgeCurrentOnly": "Hanya beri nomor lagu yang diputar",
     "latticeBadgeCurrentOnlyDesc": "Pertahankan label nomor di sudut hanya pada lagu yang sedang diputar dan sembunyikan nomor pada kartu lagu lain. Berlaku untuk kolase antrean (Lattice) maupun dinding Bravais; label jenis pada kartu daftar putar dan folder tetap ada.",
+    "latticeHomeCardsDedupe": "Deduplikasi kartu beranda",
+    "latticeHomeCardsDedupeDesc": "Setiap lagu di dinding kartu beranda tampil sekali, tidak diulang untuk dinding tanpa akhir. Matikan untuk ubin tak terbatas seperti semula.",
     "gridViewCardSettings": "Kartu grid",
     "gridViewFullBleedCover": "Sampul penuh",
     "gridViewFullBleedCoverHint": "Sampul memenuhi seluruh kartu; judul dan artis di atas sampul",

@@ -130,12 +130,13 @@ export default function PosterWall({
     // 从资料库墙翻牌交接进来（或淡入交叉）：入场由交接代替，不跑抬起落下的波次。
     const entranceSuppressed = useWallHandoffStore(state => resolveWallHandoffRole(state.session, 'lattice') === 'in');
     const autoFocusOnSongChange = useLatticeSettingsStore(state => state.autoFocusOnSongChange);
+    const dedupeHomeCards = useLatticeSettingsStore(state => state.latticeHomeCardsDedupe);
     const devicePixelRatio = useDevicePixelRatio();
     const pixelScale = cameraScale * devicePixelRatio;
 
     const wallLayout = useMemo(
-        () => (sections ? createExploreLayout(sections, METRICS) : createQueueLayout(tiles.length, METRICS)),
-        [sections, tiles.length],
+        () => (sections ? createExploreLayout(sections, METRICS) : createQueueLayout(tiles.length, METRICS, dedupeHomeCards)),
+        [sections, tiles.length, dedupeHomeCards],
     );
     const [activePoster, setActivePoster] = useLatticePosterSelection(tiles, wallLayout);
     // What follows the camera besides the posters: which section the explore wall stands in

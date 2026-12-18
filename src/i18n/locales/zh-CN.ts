@@ -3518,6 +3518,8 @@ export default {
     "latticePosterTintIntensity": "叠色强度",
     "latticeBadgeCurrentOnly": "只显示正在播放的序号",
     "latticeBadgeCurrentOnlyDesc": "开启后，封面墙上只有正在播放的那首歌保留左上角的序号标签，其他歌曲卡片的数字序号隐藏。队列拼贴（Lattice）与 Bravais 墙面都生效；歌单、文件夹等卡片的类型标签不受影响。",
+    "latticeHomeCardsDedupe": "首页卡片去重",
+    "latticeHomeCardsDedupeDesc": "开启后，首页卡片墙里每首歌只显示一张，不再为无限拖拽平铺重复副本；关闭则恢复原来的无限拼贴。",
     "gridViewCardSettings": "网格卡片",
     "gridViewFullBleedCover": "全画幅封面",
     "gridViewFullBleedCoverHint": "封面铺满整张卡片，歌名和歌手叠在封面上",

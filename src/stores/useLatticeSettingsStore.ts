@@ -20,6 +20,7 @@ const LATTICE_POSTER_TINT_USE_CUSTOM_COLOR_KEY = 'lattice_poster_tint_use_custom
 const LATTICE_POSTER_TINT_COLOR_KEY = 'lattice_poster_tint_color';
 const LATTICE_POSTER_TINT_INTENSITY_KEY = 'lattice_poster_tint_intensity';
 const LATTICE_BADGE_CURRENT_ONLY_KEY = 'lattice_badge_current_only';
+const LATTICE_HOME_CARDS_DEDUPE_KEY = 'lattice_home_cards_dedupe';
 const WALL_TOOLS_QUEUE_ISLAND_OPEN_KEY = 'wall_tools_queue_island_open';
 const WALL_TOOLS_QUICK_ORDER_KEY = 'wall_tools_quick_order';
 const LATTICE_WALL_FORM_KEY = 'lattice_wall_form';
@@ -65,6 +66,10 @@ export type LatticeSettingsState = {
      */
     latticeBadgeCurrentOnly: boolean;
     /**
+     * 首页卡片墙去重：同一首歌的卡片只留一张，不再为无限拖拽平铺重复副本。默认开。
+     */
+    latticeHomeCardsDedupe: boolean;
+    /**
      * 墙面工具面板（bravais 与 Lattice 共用）上方的队列浮岛上次是否展开着：下次打开面板时照旧。
      * 这是面板的开合状态，不是设置——不进外观导入导出，也不注册命令面板（完整的队列编辑已经有 Ctrl+P 的队列命令）。
      * 放在这个 store 里，bravais ↔ Lattice 交接时两面墙读同一份。
@@ -92,6 +97,7 @@ export type LatticeSettingsState = {
     handleSetLatticePosterTintColor: (color: string) => void;
     handleSetLatticePosterTintIntensity: (intensity: number) => void;
     handleToggleLatticeBadgeCurrentOnly: (enabled: boolean) => void;
+    handleToggleLatticeHomeCardsDedupe: (enabled: boolean) => void;
     setWallToolsQueueIslandOpen: (open: boolean) => void;
     setWallToolsQuickOrder: (ids: readonly string[]) => void;
 };
@@ -105,6 +111,7 @@ export const useLatticeSettingsStore = sharedModuleState('folia.store.src/stores
     latticePosterTintColor: normalizePosterTintColor(getStoredString(LATTICE_POSTER_TINT_COLOR_KEY, DEFAULT_POSTER_TINT_COLOR)),
     latticePosterTintIntensity: getStoredPosterTintIntensity(),
     latticeBadgeCurrentOnly: getStoredBoolean(LATTICE_BADGE_CURRENT_ONLY_KEY, false),
+    latticeHomeCardsDedupe: getStoredBoolean(LATTICE_HOME_CARDS_DEDUPE_KEY, true),
     wallToolsQueueIslandOpen: getStoredBoolean(WALL_TOOLS_QUEUE_ISLAND_OPEN_KEY, false),
     wallToolsQuickOrder: getStoredQuickOrder(),
     latticeWallForm: readWallForm(),
@@ -150,6 +157,10 @@ export const useLatticeSettingsStore = sharedModuleState('folia.store.src/stores
     handleToggleLatticeBadgeCurrentOnly: (enabled) => {
         set({ latticeBadgeCurrentOnly: enabled });
         setStoredBoolean(LATTICE_BADGE_CURRENT_ONLY_KEY, enabled);
+    },
+    handleToggleLatticeHomeCardsDedupe: (enabled) => {
+        set({ latticeHomeCardsDedupe: enabled });
+        setStoredBoolean(LATTICE_HOME_CARDS_DEDUPE_KEY, enabled);
     },
     setWallToolsQueueIslandOpen: (open) => {
         set({ wallToolsQueueIslandOpen: open });

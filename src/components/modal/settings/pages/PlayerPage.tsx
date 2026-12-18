@@ -49,6 +49,7 @@ const O = {
     tintColor: option(VIEW, 'latticePosterTintColor', 'options.latticePosterTintColor'),
     tintIntensity: option(VIEW, 'latticePosterTintIntensity', 'options.latticePosterTintIntensity'),
     badgeCurrentOnly: option(VIEW, 'latticeBadgeCurrentOnly', 'options.latticeBadgeCurrentOnly'),
+    homeCardsDedupe: option(VIEW, 'latticeHomeCardsDedupe', 'options.latticeHomeCardsDedupe'),
     autoHide: option(BAR, 'autoHidePlayerChrome', 'options.autoHidePlayerChrome'),
     autoHideCursor: option(BAR, 'autoHideCursorWithPlayerChrome', 'options.autoHideCursorWithPlayerChrome'),
     idleCursorHide: option(BAR, 'hideCursorWhenIdle', 'options.hideCursorWhenIdle'),
@@ -99,6 +100,7 @@ const PlayerPage: React.FC = () => {
         tintColor: state.latticePosterTintColor,
         tintIntensity: state.latticePosterTintIntensity,
         badgeCurrentOnly: state.latticeBadgeCurrentOnly,
+        homeCardsDedupe: state.latticeHomeCardsDedupe,
         autoFocusOnSongChange: state.autoFocusOnSongChange,
         setWallForm: state.handleSetLatticeWallForm,
         setRadioHideUpcoming: state.handleToggleLatticeRadioHideUpcoming,
@@ -108,6 +110,7 @@ const PlayerPage: React.FC = () => {
         setTintColor: state.handleSetLatticePosterTintColor,
         setTintIntensity: state.handleSetLatticePosterTintIntensity,
         setBadgeCurrentOnly: state.handleToggleLatticeBadgeCurrentOnly,
+        setHomeCardsDedupe: state.handleToggleLatticeHomeCardsDedupe,
         setAutoFocusOnSongChange: state.handleToggleAutoFocusOnSongChange,
     })));
     const chrome = usePlayerChromeSettingsStore(useShallow(state => ({
@@ -284,6 +287,9 @@ const PlayerPage: React.FC = () => {
                 </Reveal>
                 <Row option={O.badgeCurrentOnly} note={t('options.latticeBadgeCurrentOnlyDesc')}>
                     <Toggle checked={lattice.badgeCurrentOnly} onChange={lattice.setBadgeCurrentOnly} />
+                </Row>
+                <Row option={O.homeCardsDedupe} note={t('options.latticeHomeCardsDedupeDesc')}>
+                    <Toggle checked={lattice.homeCardsDedupe} onChange={lattice.setHomeCardsDedupe} />
                 </Row>
             </Group>
 

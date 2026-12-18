@@ -322,6 +322,7 @@ export const SETTING_DESTINATIONS: Readonly<Record<string, SettingDestination>> 
     // ─── 由外观配置码带（D511）───
     // src/stores/useLatticeSettingsStore.ts
     'lattice_badge_current_only': config('latticeBadgeCurrentOnly'),
+    'lattice_home_cards_dedupe': bundle('appearance', 'boolean', { notInConfig: LATTICE_NOT_ON_OBS }),
     // src/stores/useLibraryWallLookStore.ts
     'library_wall_backdrop_blur': config('libraryWallBackdropBlur'),
     'library_wall_backdrop_lyrics': config('libraryWallBackdropLyrics'),

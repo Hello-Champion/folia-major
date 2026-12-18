@@ -61,15 +61,34 @@ export type WallLayout = {
 const NO_SECTIONS: WallSection[] = [];
 
 /** The queue wall's layout: the lattice of this file behind `WallLayout`, for a list of `totalEntries`. */
-export const createQueueLayout = (totalEntries: number, metrics: WallMetrics): WallLayout => {
+export const createQueueLayout = (totalEntries: number, metrics: WallMetrics, dedupe = false): WallLayout => {
     const geometry = getLatticeGeometry(totalEntries, metrics);
+    // 去重：每个 queueIndex 只认第一格里 cellSlot 最小的那一份，其余平铺副本不画、不可拖到。
+    const uniqueBySong = dedupe ? (() => {
+        const map = new Map<number, QueueInstance>();
+        const originals = layoutLattice(geometry, totalEntries, { left: 0, top: 0, right: geometry.cellWidth, bottom: geometry.cellHeight }, 0, metrics)
+            .slice().sort((a, b) => a.cellSlot - b.cellSlot);
+        for (const instance of originals) {
+            if (!map.has(instance.queueIndex)) map.set(instance.queueIndex, instance);
+        }
+        return map;
+    })() : null;
+    const keep = (instance: QueueInstance) => !uniqueBySong || uniqueBySong.get(instance.queueIndex)?.instanceId === instance.instanceId;
+    const originalOf = (instance: QueueInstance) => uniqueBySong?.get(instance.queueIndex) ?? instance;
     return {
         sections: NO_SECTIONS,
         lotSize: null,
-        near: (bounds, overscan) => ({ posters: layoutLattice(geometry, totalEntries, bounds, overscan, metrics), headings: [] }),
-        nearest: (queueIndex, point) => locateNearestInstance(geometry, totalEntries, queueIndex, point, metrics),
-        grown: active => layoutExpandedBlock(geometry, totalEntries, active, metrics),
-        stepCandidates: from => locateStepCandidates(geometry, totalEntries, from, metrics),
+        near: (bounds, overscan) => ({ posters: layoutLattice(geometry, totalEntries, bounds, overscan, metrics).filter(keep), headings: [] }),
+        nearest: (queueIndex, point) => {
+            if (!uniqueBySong) return locateNearestInstance(geometry, totalEntries, queueIndex, point, metrics);
+            const only = uniqueBySong.get(queueIndex);
+            if (!only) return null;
+            const dx = (only.x + only.width / 2) - point.x;
+            const dy = (only.y + only.height / 2) - point.y;
+            return { ...only, x: point.x + dx - only.width / 2, y: point.y + dy - only.height / 2 };
+        },
+        grown: active => layoutExpandedBlock(geometry, totalEntries, originalOf(active), metrics),
+        stepCandidates: from => locateStepCandidates(geometry, totalEntries, originalOf(from), metrics).filter(keep),
         sectionAt: () => null,
         sectionStart: () => null,
     };
