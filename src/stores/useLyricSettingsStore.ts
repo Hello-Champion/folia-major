@@ -177,6 +177,7 @@ export const useLyricSettingsStore = sharedModuleState('folia.store.src/stores/u
         setStatusMessage({
             type: 'info',
             text: i18n.t('notifications.' + (enable ? 'autoBestLyricOn' : 'autoBestLyricOff')),
+            channel: 'setting:auto_use_best_lyric',
         });
     },
     handleSetPreferredAlternativeLyricSource: (source) => {
@@ -187,6 +188,7 @@ export const useLyricSettingsStore = sharedModuleState('folia.store.src/stores/u
         setStatusMessage({
             type: 'info',
             text: i18n.t('notifications.lyricSourceChanged', { source: getLyricProviderPreferenceLabel(source) }),
+            channel: `setting:${PREFERRED_LYRIC_SOURCE_STORAGE_KEY_V2}`,
         });
     },
     handleToggleKeepProviderWordTiming: (enable) => {
@@ -195,6 +197,7 @@ export const useLyricSettingsStore = sharedModuleState('folia.store.src/stores/u
         setStatusMessage({
             type: 'info',
             text: i18n.t('notifications.' + (enable ? 'keepProviderWordTimingOn' : 'keepProviderWordTimingOff')),
+            channel: `setting:${KEEP_PROVIDER_WORD_TIMING_KEY}`,
         });
     },
     handleSetLocalLyricsPriority: (priority) => {
@@ -280,6 +283,7 @@ export const useLyricSettingsStore = sharedModuleState('folia.store.src/stores/u
         setStatusMessage({
             type: 'info',
             text: i18n.t('notifications.' + (enable ? 'autoAiLyricSegmentationOn' : 'autoAiLyricSegmentationOff')),
+            channel: `setting:${AUTO_AI_LYRIC_SEGMENTATION_KEY}`,
         });
     },
 })));

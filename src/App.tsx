@@ -166,7 +166,7 @@ import { applyLocalLibraryEntityDisplay } from './services/playbackAdapters';
 import { transitionCapabilities } from './services/automix/stems';
 import { buildLocalLibraryIndex } from './utils/localLibraryIndex';
 import type { PlayerChromeVisibilityMode } from './types/remoteControl';
-import { setStatusMessage as setStatusMsg, useStatusMessage } from './stores/useStatusMessageStore';
+import { setStatusMessage as setStatusMsg } from './stores/useStatusMessageStore';
 import { selectVisualizerSettingsSnapshot, useVisualizerSettingsStore } from './stores/useVisualizerSettingsStore';
 import { selectLyricSettingsSnapshot, useLyricSettingsStore } from './stores/useLyricSettingsStore';
 import { selectTypographySettingsSnapshot, useTypographySettingsStore } from './stores/useTypographySettingsStore';
@@ -292,7 +292,6 @@ export default function App() {
     useOnlineSongMetadataHydration(currentSong, setCurrentSong);
 
     // UI State
-    const statusMsg = useStatusMessage();
     useProviderNotices(t);
     // Watches the imported local folders and rescans them when their contents change.
     useLocalLibraryAutoScan();
@@ -539,7 +538,7 @@ export default function App() {
         setStatusMsg({
             type: 'info',
             text: t(`status.playerChrome${mode === 'always-hidden' ? 'AlwaysHidden' : mode === 'always-visible' ? 'AlwaysVisible' : 'AutoHide'}`),
-            nonce: Date.now(),
+            channel: 'player-chrome',
         });
     }, [t]);
 
@@ -924,6 +923,7 @@ export default function App() {
         localSongs,
         localPlaylists,
         isLyricMatchOpen,
+        canOpenLyricMatch,
         openLyricMatch,
         closeLyricMatch,
         loadLocalSongs,
@@ -1117,7 +1117,6 @@ export default function App() {
     }, [navigateToCollection]);
 
     usePlaybackUiEffects({
-        statusMsg,
         loadLocalSongs,
         loadFoliaPlaylists,
         localMusicUpdatedEvent: LOCAL_MUSIC_UPDATED_EVENT,
@@ -1833,6 +1832,8 @@ export default function App() {
         setPersonalFmSelection,
         runAutoMatchBestLyric: handleAutoMatchBestLyricForCurrentSong,
         toggleCurrentSongPureMusicMark: handleToggleCurrentSongPureMusicMark,
+        canOpenLyricMatch,
+        openLyricMatch,
         toggleSongLike: handleLike,
         isSongLiked: resolveSongLiked(displaySong, { isFoliaSongLiked, starredNavidromeSongIds }),
 

@@ -121,6 +121,8 @@ export const useStageSettingsStore = sharedModuleState('folia.store.src/stores/u
             setStatusMessage({
                 type: 'info',
                 text: i18n.t('notifications.' + (nowEnabled ? 'stageModeOn' : 'stageModeOff')),
+                // One card for the stage mode, whichever of its two sources was switched.
+                channel: 'setting:enable_now_playing_stage',
             });
         }
     },

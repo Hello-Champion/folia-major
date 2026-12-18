@@ -49,6 +49,7 @@ export const useSleepTimerStore = sharedModuleState('folia.store.src/stores/useS
             setStatusMessage({
                 type: 'error',
                 text: i18n.t('commandPalette.sleepTimerDurationRequired'),
+                channel: 'sleep-timer',
             });
             return;
         }
@@ -62,6 +63,7 @@ export const useSleepTimerStore = sharedModuleState('folia.store.src/stores/useS
         setStatusMessage({
             type: 'info',
             text: i18n.t('notifications.' + (enable ? 'sleepTimerOn' : 'sleepTimerOff')),
+            channel: 'sleep-timer',
         });
     },
     handleSetSleepTimerHours: (hours) => {

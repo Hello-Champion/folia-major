@@ -68,6 +68,7 @@ export const useHomeLayoutSettingsStore = sharedModuleState('folia.store.src/sto
         setStatusMessage({
             type: 'info',
             text: i18n.t('notifications.' + (style === 'image' ? 'cardStyleImage' : 'cardStyleCard')),
+            channel: 'setting:grid3d_card_style',
         });
     },
     homeLayoutStyle: readStoredHomeLayoutStyle(),

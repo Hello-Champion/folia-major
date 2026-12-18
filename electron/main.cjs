@@ -14,8 +14,10 @@ const { resolveStageConnectionFilePath } = require('./stageConnectionFile.cjs');
 const { MAIN_WINDOW_CLICK_THROUGH_UNLOCK_HOTSPOT, isCursorInsideUnlockHotspot, createUnlockHoverRequests, resolveUnlockHotspot } = require('./mainWindowClickThrough.cjs');
 const { shouldHideToTrayOnClose, shouldRebuildBeforeMacWallpaper, shouldRebuildAfterMacWallpaper } = require('./nativeTrafficLights.cjs');
 const { createModSystem } = require('./modSystem/modSystem.cjs');
+const { createDesktopLyricFallbackRelay } = require('./lyricFallbackRelay.cjs');
 const { resolveNativeFile } = require('./modSystem/nativeFiles.cjs');
 const { COMMUNITY_MODS_SETTING_KEY, migrateCommunityModsSetting } = require('./modSystem/communityMods.cjs');
+const { MOD_SYSTEM_STORE_NAME, isFreshProfile: judgeFreshProfile } = require('./modSystem/freshProfile.cjs');
 const { MOD_PROTOCOL_PRIVILEGED_SCHEME, legacyMediaPrivilegedSchemes } = require('./modSystem/modProtocol.cjs');
 const { BUILTIN_LEGACY_MEDIA_SCHEMES } = require('./modSystem/builtinSources.cjs');
 const { createWindowPlaybackHandoffStore } = require('./windowPlaybackHandoff.cjs');
@@ -93,6 +95,11 @@ const {
   resolveReleaseChannel,
 } = require('./updateChannels.cjs');
 const { discoverUpdateVersion, settleWithin } = require('./updateCheckMirrors.cjs');
+const { readNetRequestText } = require('./netRequestText.cjs');
+const { bindSafeNetFetch } = require('./safeNetFetch.cjs');
+
+// Electron's net.fetch, except that a status no Response can hold rejects instead of crashing main (safeNetFetch.cjs).
+const safeNetFetch = bindSafeNetFetch(electronNet);
 const { createUpdateDownloadPhase } = require('./updateDownloadPhase.cjs');
 const { createSourcePruneLimit, resolveCacheLimit, selectEvictions, sourceCacheEntries, sourceCacheEntryOf } = require('./audioCachePrune.cjs');
 const { removeAudioCacheFileOfSize } = require('./audioCacheRemove.cjs');
@@ -279,14 +286,19 @@ if (process.platform === 'darwin' && process.arch === 'x64') {
 }
 
 const store = new Store({ projectName: 'Folia' });
-// Read before anything writes the store: an empty one is a fresh profile, which the start prompt asks which
-// sources it uses (Folium 2.0 plan §5.3, modSystem.cjs). An upgraded profile always has something in it.
-const isFreshProfile = store.size === 0;
+// Read before anything writes either store: a fresh profile (freshProfile.cjs: this config store and the mod-system
+// store both empty) is asked which sources it uses on the start prompt (Folium 2.0 plan §5.3, modSystem.cjs) and
+// starts with community mods on. One that only lost its config store still has its mod records, and is not fresh.
+const isFreshProfile = judgeFreshProfile({
+  readConfigStore: () => store,
+  readModSystemStore: () => new Store({ name: MOD_SYSTEM_STORE_NAME }),
+});
 // Folium 2.0: the community mods switch, given once to a profile that has none (communityMods.cjs), before
-// anything reads it or the mod system's master switch (on by default from Folium 2.0).
-const communityModsMigrated = migrateCommunityModsSetting(store);
+// anything reads it or the mod system's master switch (on by default from Folium 2.0): on for a fresh profile.
+const communityModsMigrated = migrateCommunityModsSetting(store, { freshProfile: isFreshProfile });
 if (communityModsMigrated !== null) {
-  console.info(`[Mods] community mods switch recorded for this profile: ${communityModsMigrated ? 'on (the mod system was on)' : 'off'}`);
+  const why = isFreshProfile ? ' (a fresh profile)' : communityModsMigrated ? ' (the mod system was on)' : '';
+  console.info(`[Mods] community mods switch recorded for this profile: ${communityModsMigrated ? 'on' : 'off'}${why}`);
 }
 // Before ready: the GPU process reads its switches when it starts.
 const gpuPreferenceApplied = applyGpuPreference({ app, store });
@@ -294,7 +306,7 @@ const readActiveGpu = createActiveGpuReader(app);
 const transcodeService = createTranscodeService({
   app,
   protocol,
-  net: electronNet,
+  net: { fetch: safeNetFetch },
   onCacheWrite: pruneMediaCache,
 });
 // HiFi: an mpv child plays local and Navidrome songs bit-perfectly. Main only spawns it, relays the
@@ -311,7 +323,7 @@ const NATIVE_BLUR_SUPPORTED = process.platform !== 'win32'
 const hifiInstaller = createMpvRuntimeInstaller({
   manifest: hifiRuntimeManifest,
   getUserDataPath: getHifiUserDataPath,
-  fetchFn: (url, options) => electronNet.fetch(url, options),
+  fetchFn: safeNetFetch,
   systemVersion: hifiSystemVersion,
   onProgress: progress => hifiIpc?.broadcastInstallProgress(progress),
 });
@@ -323,7 +335,7 @@ const hifiRuntime = createMpvRuntime({
 });
 const hifiBridge = createSourceBridge({
   http,
-  fetchFn: (url, options) => electronNet.fetch(url, options),
+  fetchFn: safeNetFetch,
   requestRead: (ownerId, request) => hifiIpc.requestRead(ownerId, request),
   randomBytes: crypto.randomBytes,
 });
@@ -3855,7 +3867,20 @@ function isAmllDbHost(hostname) {
   return hostname === 'api.amll.dev';
 }
 
+// A request of the host's anonymous lyric fallback (`init.use === 'fallback'`): let through by the shared table only,
+// for the platforms this build carries (electron/lyricFallbackRelay.cjs). It goes out through Node's fetch, which
+// carries no cookie of the app's sessions. Answers rather than throws, so that the page can tell the relay's own
+// refusal or failure (`relay`) from the platform's answer.
+let lyricFallbackRelay = null;
+function proxyLyricFallbackRequest(targetUrlStr, init) {
+  lyricFallbackRelay ??= createDesktopLyricFallbackRelay({ packaged: app.isPackaged, appPath: app.getAppPath(), env: process.env });
+  return lyricFallbackRelay(targetUrlStr, init);
+}
+
 async function proxyLyricRequest(targetUrlStr, init = {}) {
+  if (init?.use === 'fallback') {
+    return proxyLyricFallbackRequest(targetUrlStr, init);
+  }
   const targetUrl = new URL(targetUrlStr);
   const hostname = targetUrl.hostname;
   const isAmllDbRequest = isAmllDbHost(hostname);
@@ -3995,7 +4020,7 @@ async function fetchWithOptionalSystemProxy(url, options, useSystemProxy) {
   const ses = await ensureSystemProxySession();
   const proxy = await ses.resolveProxy(typeof url === 'string' ? url : url.url);
   console.log('[AI Proxy] resolved proxy for request:', proxy);
-  return ses.fetch(url, options);
+  return bindSafeNetFetch(electronNet, ses)(url, options);
 }
 
 function getUpdateCheckEnabled() {
@@ -4393,20 +4418,21 @@ async function checkForUpdates({ manual = false } = {}) {
 }
 
 // Reads one update metadata file through its own session, so refreshing proxy state cannot interrupt
-// playback, provider requests or other live connections on the default one.
-async function readUpdateMetadataText(url, signal) {
-  const ses = session.fromPartition('folia-update-check');
-  const response = await ses.fetch(url, {
+// playback, provider requests or other live connections on the default one. Through net.request, not
+// session.fetch: a mirror answering a status outside 200-599 would make Electron's fetch throw out of reach
+// of any catch and take the main process down (netRequestText.cjs).
+function readUpdateMetadataText(url, signal) {
+  return readNetRequestText({
+    net: electronNet,
+    session: session.fromPartition('folia-update-check'),
+    url,
     headers: {
       Accept: 'text/yaml, text/plain',
       'User-Agent': `Folia/${app.getVersion()}`,
     },
     signal,
+    maxBytes: 256 * 1024,
   });
-  if (!response.ok) {
-    throw new Error(`Update metadata request to ${new URL(url).host} failed: ${response.status} ${response.statusText}`);
-  }
-  return response.text();
 }
 
 // Finds the newest version without the updater: from GitHub, then from the public proxies when GitHub
@@ -6428,7 +6454,8 @@ app.whenReady().then(async () => {
       getMainWindow: () => mainWindow,
       getLocaleKey: getMainLocaleKey,
       isFeatureEnabled: () => readStoredBoolean(MOD_SYSTEM_ENABLED_SETTING_KEY, true),
-      // Community mods (communityMods.cjs): read here, written by the mod system after its own confirmation.
+      // Community mods (communityMods.cjs): read here, written by the mod system after its own confirmation. No record
+      // reads as off (fail closed): a fresh profile is on only through the record the migration above wrote.
       isCommunityEnabled: () => readStoredBoolean(COMMUNITY_MODS_SETTING_KEY, false),
       writeCommunityEnabled: (enabled) => store.set(COMMUNITY_MODS_SETTING_KEY, Boolean(enabled)),
       // The windows that run the app with the preload: each shows the community mods switch by itself.

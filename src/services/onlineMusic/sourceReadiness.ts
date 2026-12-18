@@ -8,16 +8,78 @@ import { getSourceState, subscribeSourceStates } from './sourceStates';
 //
 // Folium 2.0 (S2): the main window's mod runtime hands in what it waits for (src/mods/runtime/mainWindowStart.ts):
 // the source mods' clients have started (or the first screen's 3 s for them ran out) and the source states have
-// arrived. Until then, and where there is no mod runtime (the web build, tests), it is settled from the start.
+// arrived. Until then, and where there is no mod runtime (the web build, tests), it is runtime.settled from the start.
+// The web build has no mod runtime, but the deployer may configure external web sources that register only once
+// their module is fetched (web/externalWebSources.ts): that load hands in a wait of its own (addSourcesSettledWait).
 
-const runtime = sharedModuleState('folia.sourceReadiness', () => ({ settled: Promise.resolve() as Promise<void> }));
+// 打包器会把本模块复制进多个 chunk：等待状态与监听器按 symbol 放 globalThis，所有副本共用。
+const runtime = sharedModuleState('folia.sourceReadiness', () => ({
+    settled: Promise.resolve() as Promise<void>,
+    // The waits handed in besides the mod runtime's, all of them together; each is capped by whoever hands it in.
+    alsoSettled: Promise.resolve() as Promise<void>,
+    // The same, read at once (sourcesSettledNow): the latest wait set (each closes its own record, only the latest is
+    // read), and how many added ones are still open.
+    mainWait: { open: false },
+    addedWaitsOpen: 0,
+    settledListeners: new Set<() => void>(),
+    // What sourcesSettledNow answered when the listeners last heard, so that they hear each change and only a change.
+    settledAsHeard: true,
+}));
+
+const noteSettledChange = () => {
+    const now = sourcesSettledNow();
+    if (now === runtime.settledAsHeard) return;
+    runtime.settledAsHeard = now;
+    runtime.settledListeners.forEach((listener) => {
+        try {
+            listener();
+        } catch (error) {
+            console.warn('[sourceReadiness] a listener failed', error);
+        }
+    });
+};
 
 /** Resolves once the built-in platforms are registered, or have given up (it never rejects). */
-export const builtinSourcesSettled = (): Promise<void> => runtime.settled;
+export const builtinSourcesSettled = (): Promise<void> => Promise.all([runtime.settled, runtime.alsoSettled]).then(() => undefined);
 
-/** Replaces what `builtinSourcesSettled` waits for. A rejection counts as settled. */
+/** Whether `builtinSourcesSettled` has resolved by now: a synchronous read, for a decision that cannot wait for it. */
+export const sourcesSettledNow = (): boolean => !runtime.mainWait.open && runtime.addedWaitsOpen === 0;
+
+/** Calls `listener` each time sourcesSettledNow changes (a wait begins, the last open one closes); returns the function that stops it. */
+export const subscribeSourcesSettled = (listener: () => void): (() => void) => {
+    runtime.settledListeners.add(listener);
+    return () => {
+        runtime.settledListeners.delete(listener);
+    };
+};
+
+/** Replaces what `builtinSourcesSettled` waits for. A rejection counts as runtime.settled. */
 export const setBuiltinSourcesSettled = (promise: Promise<unknown>): void => {
+    const wait = { open: true };
+    runtime.mainWait = wait;
+    noteSettledChange();
     runtime.settled = promise.then(() => undefined, () => undefined);
+    // Attached before anyone awaits `runtime.settled`, so that the record is closed by the time they go on.
+    void runtime.settled.then(() => {
+        wait.open = false;
+        noteSettledChange();
+    });
+};
+
+/**
+ * Adds a wait to `builtinSourcesSettled`, beside what `setBuiltinSourcesSettled` sets (which does not replace it).
+ * A rejection counts as runtime.settled. The caller caps it: an endless promise holds the session restore forever.
+ */
+export const addSourcesSettledWait = (promise: Promise<unknown>): void => {
+    const before = runtime.alsoSettled;
+    const next = promise.then(() => undefined, () => undefined);
+    runtime.addedWaitsOpen += 1;
+    noteSettledChange();
+    void next.then(() => {
+        runtime.addedWaitsOpen -= 1;
+        noteSettledChange();
+    });
+    runtime.alsoSettled = Promise.all([before, next]).then(() => undefined);
 };
 
 /** The longest `sourceRegistered` waits: past the first screen's cap, for a client that starts slowly. */
@@ -55,6 +117,13 @@ export const sourceRegistered = (providerId: string, ms = SOURCE_REGISTER_WAIT_M
 export const isSourceEnabled = (providerId: string): boolean => (
     Boolean(getOnlineMusicProvider(providerId)) && getSourceState(providerId) === 'enabled'
 );
+
+/**
+ * Whether the user switched `providerId` off (plan §5.3), installed or not: what tells "turned off" from "not there"
+ * (not installed, failed to start, not registered yet), which isSourceEnabled answers alike. The host's anonymous
+ * fallback stands in for a platform that is not there, never for one switched off (crossSource.ts).
+ */
+export const sourceSwitchedOff = (providerId: string): boolean => getSourceState(providerId) === 'disabled';
 
 /** Whether `providerId` is registered and used only for matching (plan §5.3): anonymous lyric and metadata matching only. */
 export const isSourceMatchingOnly = (providerId: string): boolean => (

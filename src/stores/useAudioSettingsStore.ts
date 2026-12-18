@@ -403,6 +403,7 @@ export const useAudioSettingsStore = sharedModuleState('folia.store.src/stores/u
         setStatusMessage({
             type: 'info',
             text: i18n.t('notifications.' + (behavior === 'next' ? 'queueInsertNext' : 'queueAppend')),
+            channel: 'setting:queue_add_behavior',
         });
     },
     handleToggleAutoPlayOnLaunch: (enable) => {
@@ -411,6 +412,7 @@ export const useAudioSettingsStore = sharedModuleState('folia.store.src/stores/u
         setStatusMessage({
             type: 'info',
             text: i18n.t('notifications.' + (enable ? 'autoPlayOnLaunchOn' : 'autoPlayOnLaunchOff')),
+            channel: `setting:${AUTO_PLAY_ON_LAUNCH_KEY}`,
         });
     },
     handleToggleTranscodeFallback: (enable) => {
@@ -550,7 +552,7 @@ export const useAudioSettingsStore = sharedModuleState('folia.store.src/stores/u
         setStatusMessage({
             type: 'success',
             text: i18n.t(`player.${loopModeKey}`),
-            nonce: Date.now(),
+            channel: 'play-mode',
         });
     },
     handleToggleLoopMode: (isFmMode = false) => {
